@@ -54,8 +54,22 @@ outputs = dict(outputs)
 dstype_tasks = pd.DataFrame(dstype_tasks)
 dstype_task_map = dict(zip(dstype_tasks['dstype'], dstype_tasks['task']))
 
-print("inputs to stage 2 from stage 1:")
-for item in sorted(outputs['stage1'].intersection(inputs['stage2'])):
+print("inputs to step 2a from stage 1:")
+for item in sorted(outputs['stage1'].intersection(inputs['step2a'])):
+    print(f"- {item}")
+print()
+
+print("inputs to step 2c from stage 1:")
+for item in sorted(outputs['stage1'].intersection(inputs['step2a'])):
+    print(f"- {item}")
+print()
+
+print("inputs to steps 2d and later from steps 2[ac]:")
+post_2c_inputs = set.union(inputs['step2d'], inputs['step2e'],
+                           inputs['step2f'], inputs['stage3'],
+                           inputs['stage4'])
+post_2c_outputs = set.union(outputs['step2a'], outputs['step2c'])
+for item in sorted(post_2c_outputs.intersection(post_2c_inputs)):
     print(f"- {item}")
 print()
 
