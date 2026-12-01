@@ -24,11 +24,15 @@ class SiteInfo:
     payload_name: str
     weekly: str = ""
     ticket: str = ""
+    out_collection: str = ""
 
     @property
     def collection(self):
+        if self.out_collection != "":
+            return self.out_collection
         user = os.environ['USER']
-        payload_name = self.payload_name.replace("{lsstVersion}", self.weekly)
+        payload_name = (self.payload_name.replace("{lsstVersion}", self.weekly)
+                        .replace("{computeSite}", self.name))
         return "/".join(["u", user, payload_name])
 
 
@@ -65,7 +69,7 @@ def cli():
               help="Config entry for dstypes to transfer")
 @click.option("--weekly", required=True, envvar="WEEKLY",
               help="lsst_distrib weekly version")
-@click.option("--ticket", required=True, envvar="TICKET",
+@click.option("--ticket", default=None, envvar="TICKET",
               help="JIRA ticket number, e.g., 'DM-57008'")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
               help="site config file")
