@@ -74,7 +74,7 @@ will set up the `tickets/DM-56113` branch of `drp_pipe`.
 ## Site configurations
 
 Configuration information about each site is contained in a
-[`site_info.yaml`](../config/site_info.yaml] file.  This includes the
+[`site_info.yaml`](../config/site_info.yaml) file.  This includes the
 butler repo, collection names, and rucio-related information.  For
 SLAC, an example entry could be
 
