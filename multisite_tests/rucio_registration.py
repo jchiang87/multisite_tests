@@ -56,13 +56,7 @@ def get_site_info(site_config_file=None, weekly=None, ticket=None):
     return site_info
 
 
-@click.group()
-def cli():
-    """Create scripts to transfer DRP datasets"""
-    pass
-
-
-@cli.command("generate")
+@click.command("generate")
 @click.argument("src_site")
 @click.argument("dest_site")
 @click.option("--dstype-config", required=True,
@@ -103,6 +97,3 @@ def generate_rucio_scripts(src_site, dest_site, dstype_config,
     yaml_file = f"{src_site}_to_{dest_site}_transfer.yaml"
     with open(yaml_file, "w") as fobj:
         fobj.write(template.format(**locals()))
-
-def main():
-    cli()
