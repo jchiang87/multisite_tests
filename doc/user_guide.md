@@ -8,28 +8,28 @@
 BPS/HTCondor submissions to the sites in the UK and France must use
 the HTCondor services running in kubernetes, and since the k8s pods
 don't have access to `/sdf/home`, all directories used for submissions
-must be in `/sdf/data`, e.g, in the user's `~/rubin-user` area.  In
+must be in `/sdf/data`, e.g., in the user's `~/rubin-user` area.  In
 addition, `/cvmfs` isn't accessible to the k8s pods, so one must use
 the shared stack for running `bps`.  Finally, some environment
-variables need to be set to give the location information of the
+variables need to be set to give the location information for the
 schedd and collector host. The following setup script can be used:
 
 ```
-source /sdf/group/rubin/sw/htcondor.d/k8s_frdf/env.sh
+source /sdf/group/rubin/sw/htcondor.d/k8s_green/env.sh
 source /sdf/group/rubin/sw/w_latest/loadLSST.bash
 setup lsst_distrib -t w_latest
 ```
 
 Unlike submissions for running at SLAC, the submission environment
-isn't inherited by the glideins, so one can set up the most recently
+isn't inherited by the glideins, so one can set up the most recent
 shared weekly, while explicitly specifying the CVMFS weekly to use in the
 remote batch jobs.
 
 ### Submitting at SLAC
 
-A weekly in the CVMFS distributions should be used from the submission
+A weekly in the CVMFS distributions should be used for the submission
 environment, and that weekly will be used in the glideins running in
-slurm at SLAC.  Typical set up commands could include
+slurm at SLAC.  Typical set up commands include
 
 ```
 export WEEKLY=<weekly>
@@ -44,13 +44,13 @@ running the various applications in this package.
 
 ### Cloning and setting up `multisite_tests`
 
-This package should be cloned into local directory with
+This package should be cloned into a local directory with
 
 ```
 git clone https://github.com/jchiang87/multisite_tests.git
 ```
 
-Since it's an eups-able package with executables, it should be set up and built:
+Since it's an eups-able package with executables, it needs to be set up and built:
 
 ```
 cd multisite_tests
@@ -58,7 +58,7 @@ setup -r . -j
 scons
 ```
 
-Local versions of individual packages pointing to ticket branches would be
+Local versions of individual packages pointing to ticket branches can be
 set up the same way, e.g., doing
 
 ```
@@ -76,7 +76,7 @@ will set up the `tickets/DM-56113` branch of `drp_pipe`.
 Configuration information about each site is contained in a
 [`site_info.yaml`](../config/site_info.yaml) file.  This includes the
 butler repo, collection names, and rucio-related information.  For
-SLAC, an example entry could be
+SLAC, an example entry would be
 
 ```
 sites:
@@ -94,13 +94,13 @@ sites:
 Here, `tagged_collection` points to the tagged collection to be used
 for the raw data at SLAC.  For the output collection, the
 `out_collection` value will be used, unless it's an empty string, in
-which case the output collection will be set to
+which case, the output collection will be set to
 `u/{operator}/{payload_name}`.
 
 In addition, the `site_info.yaml` file will contain the lists of
 dataset types to be transferred between remote and global (i.e.,
-SLAC-sited) steps.  Those lists will be used by the executable that
-generates the rucios transfer scripts.
+SLAC-sited) steps.  Those lists will be used by the `rucio-scripts` 
+executable which generates the transfer scripts.
 
 ## Setting up submission directories for each site
 
@@ -125,17 +125,18 @@ To create folders for all four sites in the current directory, one would do
 site-setup deploy --weekly <weekly> --dest-dir . ALL
 ```
 
-This will create four folders in `.` (which is the default value of
-`dest-dir`), and will populate them with a `bps` subfolder with the
-site-specific info (butler repo, tagged collections, etc.) written to
-the `bps` submission yamls.
+This will create four folders in `.`, and will populate them with a 
+`bps` subfolder with the site-specific info (butler repo, tagged collections,
+etc.) written to the `bps` submission yamls.
 
+The default value for `--dest-dir` is `.`, and the default value for `--site-config-file`
+is [`config/site_info.yaml`](../config/site_info.yaml), the local copy in this package. 
 If the `WEEKLY` environment variable is set, then the `--weekly <weekly>`
-command line option can be omitted and the env var value will be used.
+command line option can be omitted and the environment variable value will be used.
 
 ## Submitting workflows
 
-To submit a workflow step to a specific site, just `cd` to that folder
+To submit a workflow step to a specific site, `cd` to that folder
 and run, e.g.,
 
 ```
@@ -143,9 +144,10 @@ bps submit bps/bps_step1a_step1b_step1c.yaml
 ```
 
 Remember that submissions to IN2P3, LANCS, or RAL must use the remote
-submission set up so that the HTCondor service on k8s will be used.
+submission environment so that the HTCondor service on k8s will be used.
 Unlike submissions for running at SLAC, the glideins will be allocated
-automatically based on the pending jobs in HTCondor.
+automatically.  Submissions to SLAC should use the non-remote environment,
+and the user will need to run `allocateNodes.py` to provide the glideins.
 
 ## Generating rucio transfer scripts
 
@@ -176,8 +178,8 @@ LANCS_to_SLAC_transfer.sh
 LANCS_to_SLAC_transfer.yaml
 ```
 
-The first one runs `rucio-register` and `rucio rule` to register the datasets
-and trigger the transfers, and the second one is the submission yaml:
+The `.sh` script runs `rucio-register` and `rucio rule` to register the datasets
+and trigger the transfers, and the `.yaml` file is used for submission:
 
 ```
 bps submitcmd LANCS_to_SLAC_transfer.yaml
