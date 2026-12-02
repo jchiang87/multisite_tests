@@ -185,6 +185,16 @@ and trigger the transfers, and the `.yaml` file is used for submission:
 bps submitcmd LANCS_to_SLAC_transfer.yaml
 ```
 
+**N.B.**:  The transferred datasets will be written to the corresponding locations in the
+local butler repository.  Since the transfers are performed under a shared account, e.g.,
+`lsstsvc1` at SLAC, the area where the data will be written needs to have `rubin_users` group
+write permissions.  If the run collections live in `u/<username>`, then for the `dp2_prep` repo
+at SLAC, the directory permissions need to be set like this
+
+```
+chmod g+w /sdf/data/rubin/repo/dp2_prep/u/<username>
+```
+
 ## Adding transferred datasets to the local collection chain
 
 The `make-collection-chain` executable can be used to include transferred
