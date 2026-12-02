@@ -1,0 +1,212 @@
+# multisite_tests User Guide
+
+
+## Submission environments: remote vs running at SLAC
+
+### Submitting to IN2P3, LANCS, or RAL
+
+BPS/HTCondor submissions to the sites in the UK and France must use
+the HTCondor services running in kubernetes, and since the k8s pods
+don't have access to `/sdf/home`, all directories used for submissions
+must be in `/sdf/data`, e.g, in the user's `~/rubin-user` area.  In
+addition, `/cvmfs` isn't accessible to the k8s pods, so one must use
+the shared stack for running `bps`.  Finally, some environment
+variables need to be set to give the location information of the
+schedd and collector host. The following setup script can be used:
+
+```
+source /sdf/group/rubin/sw/htcondor.d/k8s_frdf/env.sh
+source /sdf/group/rubin/sw/w_latest/loadLSST.bash
+setup lsst_distrib -t w_latest
+```
+
+Unlike submissions for running at SLAC, the submission environment
+isn't inherited by the glideins, so one can set up the most recently
+shared weekly, while explicitly specifying the CVMFS weekly to use in the
+remote batch jobs.
+
+### Submitting at SLAC
+
+A weekly in the CVMFS distributions should be used from the submission
+environment, and that weekly will be used in the glideins running in
+slurm at SLAC.  Typical set up commands could include
+
+```
+export WEEKLY=<weekly>
+source /cvmfs/sw.lsst.eu/almalinux-x86_64/lsst_distrib/${WEEKLY}/loadLSST.bash
+setup lsst_distrib
+```
+
+where `<weekly>` would be the desired weekly version.  As we'll see
+below, setting the `WEEKLY` environment variable to the desired weekly
+version, for both remote and SLAC submissions, will be useful for
+running the various applications in this package.
+
+### Cloning and setting up `multisite_tests`
+
+This package should be cloned into local directory with
+
+```
+git clone https://github.com/jchiang87/multisite_tests.git
+```
+
+Since it's an eups-able package with executables, it should be set up and built:
+
+```
+cd multisite_tests
+setup -r . -j
+scons
+```
+
+Local versions of individual packages pointing to ticket branches would be
+set up the same way, e.g., doing
+
+```
+git clone https://github.com/lsst/drp_pipe.git
+cd drp_pipe
+git checkout tickets/DM-56113
+setup -r . -j
+scons
+```
+will set up the `tickets/DM-56113` branch of `drp_pipe`.
+
+
+## Site configurations
+
+Configuration information about each site is contained in a
+[`site_info.yaml`](../config/site_info.yaml] file.  This includes the
+butler repo, collection names, and rucio-related information.  For
+SLAC, an example entry could be
+
+```
+sites:
+  - name: SLAC
+    repo: dp2_prep
+    rucio_rse: SLAC_BUTLER_DISK
+    scope: dp2_prep
+    rse_root: /sdf/group/rubin/repo/dp2_prep/
+    dtn_url: davs://usdf-xrootd.slac.stanford.edu:1094/lsst/butlerdisk/rucio/repo/dp2_prep/
+    tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7277
+    payload_name: multisite_test_{computeSite}/{lsstVersion}
+    out_collection: ""
+```
+
+Here, `tagged_collection` points to the tagged collection to be used
+for the raw data at SLAC.  For the output collection, the
+`out_collection` value will be used, unless it's an empty string, in
+which case the output collection will be set to
+`u/{operator}/{payload_name}`.
+
+In addition, the `site_info.yaml` file will contain the lists of
+dataset types to be transferred between remote and global (i.e.,
+SLAC-sited) steps.  Those lists will be used by the executable that
+generates the rucios transfer scripts.
+
+## Setting up submission directories for each site
+
+The `site-setup` executable can be used to create submission directories
+for each site.  The `--help` output for the `deploy` task is
+
+```
+Usage: site-setup deploy [OPTIONS] {ALL|IN2P3|LANCS|RAL|SLAC}
+
+  Deploy sub-folders for running at designated sites.
+
+Options:
+  --weekly TEXT            lsst_distrib weekly version  [required]
+  --dest-dir TEXT          top-level directory for sub-folders
+  --site-config-file PATH  site config file
+  --help                   Show this message and exit.
+```
+
+To create folders for all four sites in the current directory, one would do
+
+```
+site-setup deploy --weekly <weekly> --dest-dir . ALL
+```
+
+This will create four folders in `.` (which is the default value of
+`dest-dir`), and will populate them with a `bps` subfolder with the
+site-specific info (butler repo, tagged collections, etc.) written to
+the `bps` submission yamls.
+
+If the `WEEKLY` environment variable is set, then the `--weekly <weekly>`
+command line option can be omitted and the env var value will be used.
+
+## Submitting workflows
+
+To submit a workflow step to a specific site, just `cd` to that folder
+and run, e.g.,
+
+```
+bps submit bps/bps_step1a_step1b_step1c.yaml
+```
+
+Remember that submissions to IN2P3, LANCS, or RAL must use the remote
+submission set up so that the HTCondor service on k8s will be used.
+Unlike submissions for running at SLAC, the glideins will be allocated
+automatically based on the pending jobs in HTCondor.
+
+## Generating rucio transfer scripts
+
+The `rucio-scripts` executable can be used for this:
+
+```
+Usage: rucio-scripts [OPTIONS] SRC_SITE DEST_SITE
+
+Options:
+  --dstype-config TEXT     Config entry for dstypes to transfer  [required]
+  --weekly TEXT            lsst_distrib weekly version  [required]
+  --ticket TEXT            JIRA ticket number, e.g., 'DM-57008'
+  --site-config-file PATH  site config file
+  --help                   Show this message and exit.
+```
+
+To generate the scripts to transfer the data from LANCS for running
+`step1d_step2a_step2c` at SLAC, do
+
+```
+rucio-scripts --dstype-config steps_1d_2a_2c_inputs LANCS SLAC
+```
+
+This will generate two files
+
+```
+LANCS_to_SLAC_transfer.sh
+LANCS_to_SLAC_transfer.yaml
+```
+
+The first one runs `rucio-register` and `rucio rule` to register the datasets
+and trigger the transfers, and the second one is the submission yaml:
+
+```
+bps submitcmd LANCS_to_SLAC_transfer.yaml
+```
+
+## Adding transferred datasets to the local collection chain
+
+The `make-collection-chain` executable can be used to include transferred
+datasets into the collection chain used by the bps submissions at a given
+site:
+
+```
+Usage: make-collection-chain [OPTIONS] LOCAL_SITE
+
+  Add run collections from other sites to the local chained collection.
+
+Options:
+  --weekly TEXT            lsst_distrib weekly version  [required]
+  --site-config-file PATH  site config file
+  --help                   Show this message and exit.
+```
+
+To update the collection chain at SLAC, do
+
+```
+make-collection-chain SLAC
+```
+
+and the script will query the local butler for all run collections
+tranferred from the remote sites, using the information in
+`site_info.yaml` to identify them, and it will add them to the local
+chained collection so that the next bps submission step can be run.
