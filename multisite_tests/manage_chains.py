@@ -5,7 +5,7 @@ import lsst.daf.butler as daf_butler
 from .utils import get_site_info, read_site_config, make_executable
 
 
-_CONFIG_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'config'
+_TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
 
 
 @click.group()
@@ -76,7 +76,7 @@ def remote_scripts(weekly, site_config_file):
         REPO = site_info.repo  # noqa: N806
         RUN_COLLECTIONS = ','.join(run_collections[-1:])  # noqa: N806
         PARENT_COLLECTION = site_info.collection  # noqa: N806
-        template = ( (_CONFIG_DIR / "chain_collections.py")  # noqa: E201
+        template = ( (_TEMPLATE_DIR / "chain_collections.py")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         python_script = f"{site_info.name}_update_chain.py"
         with open(python_script, "w") as fobj:
@@ -84,7 +84,7 @@ def remote_scripts(weekly, site_config_file):
         make_executable(python_script)
 
         # Generate bps submitcmd yaml file.
-        template = ( (_CONFIG_DIR / "remote_job_template.yaml")  # noqa: E201
+        template = ( (_TEMPLATE_DIR / "remote_job_template.yaml")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         WEEKLY = weekly  # noqa: N806
         SITE = site_info.name  # noqa: N806
