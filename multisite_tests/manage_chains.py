@@ -11,8 +11,7 @@ _CONFIG_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'config'
 @click.group()
 def cli():
     """
-    Script to manage collection chain updates at SLAC and the remote
-    sites.
+    Manage collection chain updates at SLAC and the remote sites.
     """
     pass
 
