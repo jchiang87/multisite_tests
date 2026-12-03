@@ -14,12 +14,12 @@ def deploy_bps_folder(site_dir, site_info, weekly):
     bps_files = sorted(glob.glob(str(_PKG_DIR / "bps/bps*yaml")))
     for bps_file in bps_files:
         os.symlink(bps_file, bps_dir / os.path.basename(bps_file))
-    baseline_template = ( (_PKG_DIR / "config/bps_baseline.yaml")
-                          .read_text(encoding="utf-8") )
-    output = ( baseline_template.replace("{WEEKLY}", weekly)
+    baseline_template = ( (_PKG_DIR / "config/bps_baseline.yaml")  # noqa: E201
+                          .read_text(encoding="utf-8") )  # noqa: E202
+    output = ( baseline_template.replace("{WEEKLY}", weekly)  # noqa: E201
                .replace("{SITE}", site_info.name)
                .replace("{PAYLOAD_NAME}", site_info.payload_name)
-               .replace("{TAGGED_COLLECTION}", site_info.tagged_collection) )
+               .replace("{TAGGED_COLLECTION}", site_info.tagged_collection) )  # noqa: E202, E501
     if site_info.out_collection:
         output = output.replace("{OUT_COLLECTION}", site_info.out_collection)
     else:
