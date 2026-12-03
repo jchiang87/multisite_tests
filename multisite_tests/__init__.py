@@ -1,1 +1,1 @@
-from .rucio_registration import *
+from .utils import *
