@@ -6,7 +6,7 @@ from .utils import read_site_config, get_site_info
 __all__ = ["generate_rucio_scripts"]
 
 
-_CONFIG_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'config'
+_TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
 
 
 @click.command("generate")
@@ -23,7 +23,7 @@ def generate_rucio_scripts(src_site, dest_site, dstype_config,
     # Generate shell script.
     dstypes = read_site_config(
         'dstypes', site_config_file=site_config_file)[dstype_config]
-    template = ( (_CONFIG_DIR / "rucio_transfer_template.bash")  # noqa: E201
+    template = ( (_TEMPLATE_DIR / "rucio_transfer_template.bash")  # noqa: E201
                  .read_text(encoding="utf-8") )  # noqa: E202
     site_info = get_site_info(site_config_file=site_config_file, weekly=weekly)
     src = site_info[src_site]
@@ -34,7 +34,7 @@ def generate_rucio_scripts(src_site, dest_site, dstype_config,
         fobj.write(template.format(**locals()))
 
     # Generate bps submitcmd yaml file.
-    template = ( (_CONFIG_DIR / "remote_job_template.yaml")  # noqa: E201
+    template = ( (_TEMPLATE_DIR / "remote_job_template.yaml")  # noqa: E201
                  .read_text(encoding="utf-8") )  # noqa: E202
     WEEKLY = weekly  # noqa: N806
     SITE = src.name  # noqa: N806

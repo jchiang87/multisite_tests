@@ -6,6 +6,7 @@ from .rucio_registration import get_site_info
 
 
 _PKG_DIR = Path(os.environ['MULTISITE_TESTS_DIR'])
+_TEMPLATE_DIR = _PKG_DIR / "etc/templates"
 
 
 def deploy_bps_folder(site_dir, site_info, weekly):
@@ -14,7 +15,7 @@ def deploy_bps_folder(site_dir, site_info, weekly):
     bps_files = sorted(glob.glob(str(_PKG_DIR / "bps/bps*yaml")))
     for bps_file in bps_files:
         os.symlink(bps_file, bps_dir / os.path.basename(bps_file))
-    baseline_template = ( (_PKG_DIR / "config/bps_baseline.yaml")  # noqa: E201
+    baseline_template = ( (_TEMPLATE_DIR /"bps_baseline.yaml")  # noqa: E201
                           .read_text(encoding="utf-8") )  # noqa: E202
     output = ( baseline_template.replace("{WEEKLY}", weekly)  # noqa: E201
                .replace("{SITE}", site_info.name)
