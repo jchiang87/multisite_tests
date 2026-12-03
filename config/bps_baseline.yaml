@@ -15,7 +15,7 @@ payload:
   butlerConfig: dp2_prep
   inCollection: {TAGGED_COLLECTION},LSSTCam/calib,refcats,skymaps,pretrained_models,LSSTCam/calib/fgcmcal,mpcorb,sorcha_cache
   # One can override this as desired:
-  output: u/{operator}/{payloadName}
+  output: {OUT_COLLECTION}
 
 numberOfRetries: 4
 retryUnlessExit: [2]

@@ -20,6 +20,10 @@ def deploy_bps_folder(site_dir, site_info, weekly):
                .replace("{SITE}", site_info.name)
                .replace("{PAYLOAD_NAME}", site_info.payload_name)
                .replace("{TAGGED_COLLECTION}", site_info.tagged_collection) )
+    if site_info.out_collection:
+        output = output.replace("{OUT_COLLECTION}", site_info.out_collection)
+    else:
+        output = output.replace("{OUT_COLLECTION}", "u/{operator}/{payloadName}")
     with open(bps_dir / "bps_baseline.yaml", "w") as fobj:
         fobj.write(output)
 
