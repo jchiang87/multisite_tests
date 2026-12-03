@@ -197,28 +197,50 @@ chmod g+w /sdf/data/rubin/repo/dp2_prep/u/<username>
 
 ## Adding transferred datasets to the local collection chain
 
-The `make-collection-chain` executable can be used to include transferred
+The `manage-chains` executable can be used to include transferred
 datasets into the collection chain used by the bps submissions at a given
 site:
 
 ```
-Usage: make-collection-chain [OPTIONS] LOCAL_SITE
+Usage: manage-chains [OPTIONS] COMMAND [ARGS]...
 
-  Add run collections from other sites to the local chained collection.
+  Manage collection chain updates at SLAC and the remote sites.
 
 Options:
-  --weekly TEXT            lsst_distrib weekly version  [required]
-  --site-config-file PATH  site config file
-  --help                   Show this message and exit.
+  --help  Show this message and exit.
+
+Commands:
+  remote-scripts  Generate scripts to update chained collections at the...
+  update-slac     Add run collections from other sites to the local...
 ```
 
 To update the collection chain at SLAC, do
 
 ```
-make-collection-chain SLAC
+manage-chains update-slac
 ```
 
 and the script will query the local butler for all run collections
 tranferred from the remote sites, using the information in
 `site_info.yaml` to identify them, and it will add them to the local
 chained collection so that the next bps submission step can be run.
+
+To update the collection chains at the remote sites, the `manage-chains`
+executable will generate the scripts for remote submission:
+
+```
+manage-chains remote-scripts
+```
+
+This will produce six files, one pair for each remote site:
+
+```
+IN2P3_update_chain.py    LANCS_update_chain.py    RAL_update_chain.py
+IN2P3_update_chain.yaml  LANCS_update_chain.yaml  RAL_update_chain.yaml
+```
+
+These can then be submitted using `bps`, e.g., 
+
+```
+bps submitcmd IN2P3_update_chain.yaml
+```
