@@ -7,8 +7,9 @@ sites:
     scope: dp2_prep
     rse_root: /sdf/group/rubin/repo/dp2_prep/
     dtn_url: davs://usdf-xrootd.slac.stanford.edu:1094/lsst/butlerdisk/rucio/repo/dp2_prep/
-    tract: 7277
-    collection_template: LSSTCam/runs/DRP/{WEEKLY}/{TICKET}
+    tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7277
+    payload_name: multisite_test_{computeSite}/{lsstVersion}
+    out_collection: ""
 
   - name: IN2P3
     repo: dp2_prep
@@ -16,8 +17,9 @@ sites:
     scope: dp2_prep
     rse_root: /pnfs/in2p3.fr/lsst/butler/dp2_prep/
     dtn_url: davs://ccdavrubin.in2p3.fr:2880/pnfs/in2p3.fr/lsst/butler/dp2_prep/
-    tract: 7276
-    collection_template: LSSTCam/runs/DRP/{WEEKLY}/{TICKET}
+    tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7276
+    payload_name: multisite_test_{computeSite}/{lsstVersion}
+    out_collection: ""
 
   - name: LANCS
     repo: dp2_prep
@@ -25,8 +27,9 @@ sites:
     scope: dp2_prep
     rse_root: /cephfs/grid/lsst/repos/dp2_prep/
     dtn_url: davs://xgate.hec.lancs.ac.uk:1094/cephfs/grid/lsst/repos/dp2_prep/
-    tract: 7040
-    collection_template: LSSTCam/runs/DRP/{WEEKLY}/{TICKET}
+    tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7040
+    payload_name: multisite_test_{computeSite}/{lsstVersion}
+    out_collection: ""
 
   - name: RAL
     repo: dp2_prep
@@ -34,8 +37,9 @@ sites:
     scope: dp2_prep
     rse_root: /lsst:datadisk/butler/repos/dp2_prep/
     dtn_url: davs://webdav.echo.stfc.ac.uk:1094/lsst:datadisk/butler/repos/dp2_prep/
-    tract: 7041
-    collection_template: LSSTCam/runs/DRP/{WEEKLY}/{TICKET}
+    tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7041
+    payload_name: multisite_test_{computeSite}/{lsstVersion}
+    out_collection: ""
 
 dstypes:
   steps_1d_2a_2c_inputs:
@@ -46,6 +50,78 @@ dstypes:
     - preliminary_visit_summary_aggregate_metrics
     - preliminary_visit_summary
     - single_visit_star_ref_match_astrom_metrics
+
+  steps_1d_2a_2c_outputs:
+    - fgcmPhotoCalibCatalog
+    - fgcm_standard_star
+    - gbdesHealpix3AstrometricFitSkyWcsCatalog
+    - gbdesHealpix3AstrometricFit_fitStars
+    - preliminary_visit_table
+
+  step_2f_inputs:
+    - recalibrated_star_association_metrics
+    - recalibrated_star_ref_match_astrom_metrics
+    - visit_summary
+
+  step_2f_outputs:
+    - visit_table
+
+  step_3b_inputs:
+    - deepCoadd_dcr_ddec_map_weighted_mean
+    - deepCoadd_dcr_dra_map_weighted_mean
+    - deepCoadd_dcr_e1_map_weighted_mean
+    - deepCoadd_dcr_e2_map_weighted_mean
+    - deepCoadd_epoch_map_max
+    - deepCoadd_epoch_map_mean
+    - deepCoadd_epoch_map_min
+    - deepCoadd_exposure_time_map_sum
+    - deepCoadd_psf_e1_map_weighted_mean
+    - deepCoadd_psf_e2_map_weighted_mean
+    - deepCoadd_psf_maglim_map_weighted_mean
+    - deepCoadd_psf_size_map_weighted_mean
+    - deepCoadd_sky_background_map_weighted_mean
+    - deepCoadd_sky_noise_map_weighted_mean
+    - deep_coadd_input_summary_tract
+    - deep_coadd_tract_mask_fraction_metrics
+    - object_all
+    - object_metrics
+    - object_parent_metrics
+    - object_ref_match_astrom_metrics
+    - template_coadd_input_summary_tract
+    - template_coadd_tract_mask_fraction_metrics
+
+  steps_3b_3c_3d_inputs:
+    - deepCoadd_dcr_ddec_map_weighted_mean
+    - deepCoadd_dcr_dra_map_weighted_mean
+    - deepCoadd_dcr_e1_map_weighted_mean
+    - deepCoadd_dcr_e2_map_weighted_mean
+    - deepCoadd_epoch_map_max
+    - deepCoadd_epoch_map_mean
+    - deepCoadd_epoch_map_min
+    - deepCoadd_exposure_time_map_sum
+    - deepCoadd_psf_e1_map_weighted_mean
+    - deepCoadd_psf_e2_map_weighted_mean
+    - deepCoadd_psf_maglim_map_weighted_mean
+    - deepCoadd_psf_size_map_weighted_mean
+    - deepCoadd_sky_background_map_weighted_mean
+    - deepCoadd_sky_noise_map_weighted_mean
+    - deep_coadd
+    - deep_coadd_input_summary_tract
+    - deep_coadd_tract_mask_fraction_metrics
+    - object_all
+    - object_metrics
+    - object_parent_metrics
+    - object_ref_match_astrom_metrics
+    - template_coadd_input_summary_tract
+    - template_coadd_tract_mask_fraction_metrics
+
+  step_4b_outputs:
+    - preloaded_ss_object_visit
+
+  steps_4d_4e_4f_inputs:
+    - analysis_source_association_metrics
+    - pretty_coadd
+    - ss_source_associated
 
 bps_configs:
   requestCpus: 1

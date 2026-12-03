@@ -1,4 +1,4 @@
-source /sdf/group/rubin/sw/htcondor.d/k8s_frdf/env.sh
+source /sdf/group/rubin/sw/htcondor.d/k8s_green/env.sh
 source /sdf/group/rubin/sw/w_latest/loadLSST.bash
 setup lsst_distrib -t w_latest
 
