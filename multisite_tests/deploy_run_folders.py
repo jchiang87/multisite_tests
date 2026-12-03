@@ -43,7 +43,7 @@ def cli():
 @click.option("--dest-dir", default='.',
               help="top-level directory for sub-folders")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
-              help="site config file")
+              help="site config file", envvar="SITE_CONFIG_FILE")
 def deploy(site, weekly, dest_dir, site_config_file):
     if site == "ALL":
         sites = ["IN2P3", "LANCS", "RAL", "SLAC"]
@@ -68,7 +68,7 @@ def deploy(site, weekly, dest_dir, site_config_file):
 @click.option("--dest-dir", default='.',
               help="top-level directory for sub-folders")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
-              help="site config file")
+              help="site config file", envvar="SITE_CONFIG_FILE")
 def update(site, weekly, dest_dir, site_config_file):
     if site == "ALL":
         sites = ["IN2P3", "LANCS", "RAL", "SLAC"]

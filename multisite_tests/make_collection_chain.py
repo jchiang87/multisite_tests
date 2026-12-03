@@ -10,7 +10,7 @@ from multisite_tests import get_site_info
 @click.option("--weekly", required=True, envvar="WEEKLY",
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
-              help="site config file")
+              help="site config file", envvar="SITE_CONFIG_FILE")
 def make_collection_chain(weekly, local_site, site_config_file):
     """
     Find all run collections from the four sites, and create

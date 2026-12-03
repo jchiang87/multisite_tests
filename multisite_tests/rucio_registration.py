@@ -66,7 +66,7 @@ def get_site_info(site_config_file=None, weekly=None, ticket=None):
 @click.option("--ticket", default=None, envvar="TICKET",
               help="JIRA ticket number, e.g., 'DM-57008'")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
-              help="site config file")
+              help="site config file", envvar="SITE_CONFIG_FILE")
 def generate_rucio_scripts(src_site, dest_site, dstype_config,
                            weekly, ticket, site_config_file=None):
     # Generate shell script.
