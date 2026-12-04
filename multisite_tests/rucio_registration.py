@@ -9,15 +9,6 @@ __all__ = ["generate_rucio_scripts"]
 _TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
 
 
-@click.command("generate")
-@click.argument("src_site")
-@click.argument("dest_site")
-@click.option("--dstype-config", required=True,
-              help="Config entry for dstypes to transfer")
-@click.option("--weekly", required=True, envvar="WEEKLY",
-              help="lsst_distrib weekly version")
-@click.option("--site-config-file", default=None, type=click.Path(exists=True),
-              help="site config file", envvar="SITE_CONFIG_FILE")
 def generate_rucio_scripts(src_site, dest_site, dstype_config,
                            weekly, site_config_file=None):
     # Generate shell script.
@@ -48,3 +39,40 @@ def generate_rucio_scripts(src_site, dest_site, dstype_config,
         yaml_file = f"{src_site}_to_{dest_site}_transfer.yaml"
         with open(yaml_file, "w") as fobj:
             fobj.write(template.format(**locals()))
+
+
+@click.group()
+def rucio_scripts():
+    """
+    Generate rucio transfer scripts between SLAC and IN2P3, LANCS, RAL.
+    """
+    pass
+
+
+@rucio_scripts.command("fan-in",
+                       help=("Generate scripts to transfer data from "
+                             "remote sites to SLAC."))
+@click.option("--global-step", required=True,
+              help="Global step for input dataset types")
+@click.option("--weekly", required=True, envvar="WEEKLY",
+              help="lsst_distrib weekly version")
+@click.option("--site-config-file", default=None, type=click.Path(exists=True),
+              help="site config file", envvar="SITE_CONFIG_FILE")
+def fan_in(global_step, weekly, site_config_file):
+    for src_site in ("IN2P3", "LANCS", "RAL"):
+        generate_rucio_scripts(src_site, "SLAC", global_step + "_inputs",
+                               weekly, site_config_file)
+
+@rucio_scripts.command("fan-out",
+                       help=("Generate scripts to transfer data from "
+                             "SLAC to remote sites."))
+@click.option("--global-step", required=True,
+              help="Global step for output dataset types")
+@click.option("--weekly", required=True, envvar="WEEKLY",
+              help="lsst_distrib weekly version")
+@click.option("--site-config-file", default=None, type=click.Path(exists=True),
+              help="site config file", envvar="SITE_CONFIG_FILE")
+def fan_out(global_step, weekly, site_config_file):
+    for dest_site in ("IN2P3", "LANCS", "RAL"):
+        generate_rucio_scripts("SLAC", dest_site, global_step + "_outputs",
+                               weekly, site_config_file)
