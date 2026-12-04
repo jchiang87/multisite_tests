@@ -33,17 +33,18 @@ def generate_rucio_scripts(src_site, dest_site, dstype_config,
     with open(shell_script, "w") as fobj:
         fobj.write(template.format(**locals()))
 
-    # Generate bps submitcmd yaml file.
-    template = ( (_TEMPLATE_DIR / "remote_job_template.yaml")  # noqa: E201
-                 .read_text(encoding="utf-8") )  # noqa: E202
-    WEEKLY = weekly  # noqa: N806
-    SITE = src.name  # noqa: N806
-    BASH_SCRIPT = os.path.abspath(f"./{shell_script}")  # noqa: N806
-    bps_configs = read_site_config('bps_configs',
-                                   site_config_file=site_config_file)
-    REQUEST_CPUS = bps_configs['requestCpus']  # noqa: N806
-    REQUEST_MEMORY = bps_configs['requestMemory']  # noqa: N806
-    PAYLOAD_NAME = shell_script[:-len(".sh")]  # noqa: N806
-    yaml_file = f"{src_site}_to_{dest_site}_transfer.yaml"
-    with open(yaml_file, "w") as fobj:
-        fobj.write(template.format(**locals()))
+    if src_site != "SLAC":
+        # Generate bps submitcmd yaml file for running at remote sites.
+        template = ( (_TEMPLATE_DIR / "remote_job_template.yaml")  # noqa: E201
+                     .read_text(encoding="utf-8") )  # noqa: E202
+        WEEKLY = weekly  # noqa: N806
+        SITE = src.name  # noqa: N806
+        BASH_SCRIPT = os.path.abspath(f"./{shell_script}")  # noqa: N806
+        bps_configs = read_site_config('bps_configs',
+                                       site_config_file=site_config_file)
+        REQUEST_CPUS = bps_configs['requestCpus']  # noqa: N806
+        REQUEST_MEMORY = bps_configs['requestMemory']  # noqa: N806
+        PAYLOAD_NAME = shell_script[:-len(".sh")]  # noqa: N806
+        yaml_file = f"{src_site}_to_{dest_site}_transfer.yaml"
+        with open(yaml_file, "w") as fobj:
+            fobj.write(template.format(**locals()))
