@@ -164,6 +164,8 @@ Options:
   --help                   Show this message and exit.
 ```
 
+### Transferring data from remote sites to SLAC
+
 To generate the scripts to transfer the data from LANCS for running
 `step1d_step2a_step2c` at SLAC, do
 
@@ -194,6 +196,19 @@ at SLAC, the directory permissions need to be set like this
 ```
 chmod g+w /sdf/data/rubin/repo/dp2_prep/u/<username>
 ```
+### Transferring data from SLAC to remote sites
+
+For data produced in a global step, the generated transfer script would be run at
+SLAC and so there would not be a `.yaml` file to use with `bps submitcmd`.  For
+transferring the outputs from `steps_1d_2a_2c` run at SLAC to IN2P3, one would
+run
+
+```
+rucio-scripts --dstype-config steps_1d_2a_2c_outputs SLAC IN2P3
+bash ./SLAC_to_IN2P3_transfer.sh
+```
+
+directly from the submission environment.
 
 ## Adding transferred datasets to the local collection chain
 
