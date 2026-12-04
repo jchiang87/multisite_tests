@@ -154,12 +154,26 @@ and the user will need to run `allocateNodes.py` to provide the glideins.
 The `rucio-scripts` executable can be used for this:
 
 ```
-Usage: rucio-scripts [OPTIONS] SRC_SITE DEST_SITE
+$ rucio-scripts --help
+Usage: rucio-scripts [OPTIONS] COMMAND [ARGS]...
+
+  Generate rucio transfer scripts between SLAC and IN2P3, LANCS, RAL.
 
 Options:
-  --dstype-config TEXT     Config entry for dstypes to transfer  [required]
+  --help  Show this message and exit.
+
+Commands:
+  fan-in   Generate scripts to transfer data from remote sites to SLAC.
+  fan-out  Generate scripts to transfer data from SLAC to remote sites.
+
+$ rucio-scripts fan-in --help
+Usage: rucio-scripts fan-in [OPTIONS]
+
+  Generate scripts to transfer data from remote sites to SLAC.
+
+Options:
+  --global-step TEXT       Global step for input dataset types  [required]
   --weekly TEXT            lsst_distrib weekly version  [required]
-  --ticket TEXT            JIRA ticket number, e.g., 'DM-57008'
   --site-config-file PATH  site config file
   --help                   Show this message and exit.
 ```
@@ -170,14 +184,14 @@ To generate the scripts to transfer the data from LANCS for running
 `step1d_step2a_step2c` at SLAC, do
 
 ```
-rucio-scripts --dstype-config steps_1d_2a_2c_inputs LANCS SLAC
+rucio-scripts fan-in --global-step step1d_step2a_step2c
 ```
 
-This will generate two files
+This will generate six files:
 
 ```
-LANCS_to_SLAC_transfer.sh
-LANCS_to_SLAC_transfer.yaml
+IN2P3_to_SLAC_transfer.sh    LANCS_to_SLAC_transfer.sh    RAL_to_SLAC_transfer.sh
+IN2P3_to_SLAC_transfer.yaml  LANCS_to_SLAC_transfer.yaml  RAL_to_SLAC_transfer.yaml
 ```
 
 The `.sh` script runs `rucio-register` and `rucio rule` to register the datasets
@@ -198,17 +212,24 @@ chmod g+w /sdf/data/rubin/repo/dp2_prep/u/<username>
 ```
 ### Transferring data from SLAC to remote sites
 
-For data produced in a global step, the generated transfer script would be run at
-SLAC and so there would not be a `.yaml` file to use with `bps submitcmd`.  For
-transferring the outputs from `steps_1d_2a_2c` run at SLAC to IN2P3, one would
-run
+Similarly, for transferring from SLAC to the remote sites, one would run
 
 ```
-rucio-scripts --dstype-config steps_1d_2a_2c_outputs SLAC IN2P3
+rucio-scripts fan-out --global-step step1d_step2a_step2c
+```
+
+which generates 3 files:
+
+```
+SLAC_to_IN2P3_transfer.sh  SLAC_to_LANCS_transfer.sh  SLAC_to_RAL_transfer.sh
+```
+
+These transfer scripts would be run at SLAC and so can be run directly from
+the submission environment:
+
+```
 bash ./SLAC_to_IN2P3_transfer.sh
 ```
-
-directly from the submission environment.
 
 ## Adding transferred datasets to the local collection chain
 
