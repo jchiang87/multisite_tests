@@ -76,7 +76,7 @@ def remote_scripts(weekly, site_config_file):
         REPO = site_info.repo  # noqa: N806
         RUN_COLLECTIONS = ','.join(run_collections[-1:])  # noqa: N806
         PARENT_COLLECTION = site_info.collection  # noqa: N806
-        template = ( (_TEMPLATE_DIR / "chain_collections.py")  # noqa: E201
+        template = ( (_TEMPLATE_DIR / "update_chain.py")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         python_script = f"{site_info.name}_update_chain.py"
         with open(python_script, "w") as fobj:
