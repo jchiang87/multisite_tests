@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-import lsst.daf.butler
+import lsst.daf.butler as daf_butler
 
 repo = "{REPO}"
 run_collections = [{RUN_COLLECTIONS}]
