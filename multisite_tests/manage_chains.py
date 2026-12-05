@@ -9,16 +9,16 @@ _TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
 
 
 @click.group()
-def cli():
+def manage_chains():
     """
     Manage collection chain updates at SLAC and the remote sites.
     """
     pass
 
 
-@cli.command("update-slac",
-             help=("Add run collections from other sites "
-                   "to the local chained collection at SLAC."))
+@manage_chains.command("update-slac",
+                       help=("Add run collections from other sites "
+                             "to the local chained collection at SLAC."))
 @click.option("--weekly", required=True, envvar="WEEKLY",
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
@@ -51,10 +51,9 @@ def update_slac(weekly, site_config_file):
     butler.registry.setCollectionChain(parent_collection,
                                        list(current_chain) + run_collections)
 
-
-@cli.command("remote-scripts",
-             help=("Generate scripts to update chained collections "
-                   "at the remote sites"))
+@manage_chains.command("remote-scripts",
+                       help=("Generate scripts to update chained collections "
+                             "at the remote sites"))
 @click.option("--weekly", required=True, envvar="WEEKLY",
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
@@ -70,12 +69,16 @@ def remote_scripts(weekly, site_config_file):
         f"{slac_info.collection}/*")
     run_collections = sorted(f'"{_}"' for _ in run_collections)
     for site_info in site_info_dict.values():
-        if site_info.name == "SLAC":
+        if site_info.name == slac_info.name:
             continue
         # Generate the python script to update the collection chains.
         REPO = site_info.repo  # noqa: N806
         RUN_COLLECTIONS = ','.join(run_collections[-1:])  # noqa: N806
         PARENT_COLLECTION = site_info.collection  # noqa: N806
+        SCOPE = slac_info.scope  # noqa: N806
+        DID = f"Dataset/{slac_info.collection}/{slac_info.name}"  # noqa: N806
+        # Use the remote RSE for checking data transfer:
+        RSE = site_info.rucio_rse    # noqa: N806
         template = ( (_TEMPLATE_DIR / "update_chain.py")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         python_script = f"{site_info.name}_update_chain.py"
@@ -97,7 +100,3 @@ def remote_scripts(weekly, site_config_file):
         yaml_file = f"{SITE}_update_chain.yaml"
         with open(yaml_file, "w") as fobj:
             fobj.write(template.format(**locals()))
-
-
-def main():
-    cli()
