@@ -35,11 +35,21 @@ else
     echo "Successful Butler Command 1"
 fi
 
-rucio rule add --copies 2 --rses {src.rucio_rse}\|{dest.rucio_rse} $SCOPE:$DATASET
+DID=$SCOPE:$DATASET
+RSES='{src.rucio_rse}|{dest.rucio_rse}'
+if rucio rule list --did "$DID" | grep -qF "$RSES"; then
+    echo "Rule already exists"
+else
+    set -xe
+    rucio rule add --copies 2 --rses "$RSES" "$DID"
+    set +xe
+fi
 
 sleep 20
 
-rucio replica list dataset $SCOPE:$DATASET
+set -xe
+rucio replica list dataset $DID
+set +xe
 
 result2=$?
 echo $result2
