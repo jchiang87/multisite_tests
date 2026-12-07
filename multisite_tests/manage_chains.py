@@ -3,6 +3,9 @@ from pathlib import Path
 import click
 import lsst.daf.butler as daf_butler
 from .utils import get_site_info, read_site_config, make_executable
+from .tagged_collection_utils import (get_isolated_star_refs,
+                                      make_tagged_collection,
+                                      prepend_collection)
 
 
 _TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
@@ -50,6 +53,7 @@ def update_slac(weekly, site_config_file):
                        if coll not in current_chain]
     butler.registry.setCollectionChain(parent_collection,
                                        list(current_chain) + run_collections)
+
 
 @manage_chains.command("remote-scripts",
                        help=("Generate scripts to update chained collections "
@@ -100,3 +104,33 @@ def remote_scripts(weekly, site_config_file):
         yaml_file = f"{SITE}_update_chain.yaml"
         with open(yaml_file, "w") as fobj:
             fobj.write(template.format(**locals()))
+
+
+@manage_chains.command("isolated-stars",
+                       help=("Make tagged collections of isolated_stars* "
+                             "dstypes, selecting largest catalog per tract."))
+@click.option("--weekly", required=True, envvar="WEEKLY",
+              help="lsst_distrib weekly version")
+@click.option("--site-config-file", default=None, type=click.Path(exists=True),
+              help="site config file", envvar="SITE_CONFIG_FILE")
+@click.option("--tagged-collection", default=None,
+              help="Tagged collection name")
+@click.option("--prepend", default=True,
+              help="Flag to prepend to SLAC chained collection")
+def isolated_stars(weekly, site_config_file, tagged_collection, prepend):
+    site_info_dict = get_site_info(site_config_file=site_config_file,
+                                   weekly=weekly)
+    slac_info = site_info_dict['SLAC']
+    butler = daf_butler.Butler(slac_info.repo, writeable=True)
+    collections = []
+    for site_info in site_info_dict.values():
+        collections.extend(
+            butler.registry.queryCollections(f"{site_info.collection}/*")
+        )
+    refs = get_isolated_star_refs(butler, collections)
+    if tagged_collection is None:
+        tagged_collection = f"{slac_info.collection}/isolated_stars"
+    print("Creating", tagged_collection)
+    make_tagged_collection(butler, tagged_collection, refs)
+    if prepend:
+        prepend_collection(butler, slac_info.collection, tagged_collection)

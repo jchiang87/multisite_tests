@@ -5,10 +5,12 @@ import lsst.daf.butler as daf_butler
 
 
 __all__ = ["extract_data_ids", "get_isolated_star_refs",
-           "make_tagged_collection", "make_chained_collection"]
+           "make_tagged_collection", "make_chained_collection",
+           "prepend_collection"]
 
 
 def extract_data_ids(butler, refs, coll):
+    print("processing", coll)
     data = defaultdict(list)
     for ref in tqdm(refs):
         data_id = ref.dataId.to_simple().model_dump()['dataId']
@@ -29,13 +31,15 @@ def get_isolated_star_refs(butler, collections, dstypes=None):
     dfs = []
     ref_maps = {}
     for collection in collections:
-        print("processing", collection)
         for dstype in dstypes:
-            refs = butler.query_datasets(dstype, collections=[collection])
+            try:
+                refs = butler.query_datasets(dstype, collections=[collection])
+            except daf_butler.EmptyQueryResultError:
+                continue
             ref_maps[(collection, dstype)] = {ref.dataId['tract']: ref for
                                               ref in refs}
-        # Implicitly use the refs for dstypes[-1]:
-        dfs.append(extract_data_ids(butler, refs, collection))
+            if dstype == dstypes[-1]:
+                dfs.append(extract_data_ids(butler, refs, collection))
     df0 = pd.concat(dfs)
 
     # Select dataset refs by picking the catalog with the most entries.
@@ -47,6 +51,8 @@ def get_isolated_star_refs(butler, collections, dstypes=None):
         else:
             collection = df.sort_values('size')['collection'].iloc[-1]
         for dstype in dstypes:
+            if (collection, dstype) not in ref_maps:
+                continue
             selected_refs.append(ref_maps[(collection, dstype)][tract])
 
     return selected_refs
@@ -62,12 +68,16 @@ def make_tagged_collection(butler, parent, refs, overwrite=True):
     butler.registry.associate(parent, refs)
 
 
-def make_chained_collection(butler, parent, chain, overwrite=True):
-    if overwrite:
-        try:
-            butler.registry.removeCollection(parent)
-        except daf_butler.MissingCollectionError:
-            pass
+def make_chained_collection(butler, parent, chain):
+    try:
+        butler.registry.removeCollection(parent)
+    except daf_butler.MissingCollectionError:
+        pass
     butler.registry.registerCollection(parent,
                                        type=daf_butler.CollectionType.CHAINED)
     butler.registry.setCollectionChain(parent, chain)
+
+
+def prepend_collection(butler, parent, collection):
+    current_chain = butler.registry.getCollectionChain(parent)
+    butler.registry.setCollectionChain(parent, [collection] + current_chain)
