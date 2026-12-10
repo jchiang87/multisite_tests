@@ -2,31 +2,17 @@ import os
 import glob
 from pathlib import Path
 import click
-from .rucio_registration import get_site_info
+from .utils import get_site_info
+from .bps_yaml_files import BpsYamlFiles
 
 
 _PKG_DIR = Path(os.environ['MULTISITE_TESTS_DIR'])
 _TEMPLATE_DIR = _PKG_DIR / "etc/templates"
 
 
-def deploy_bps_folder(site_dir, site_info, weekly):
-    bps_dir = site_dir / "bps"
-    os.makedirs(bps_dir, exist_ok=True)
-    bps_files = sorted(glob.glob(str(_PKG_DIR / "bps/bps*yaml")))
-    for bps_file in bps_files:
-        os.symlink(bps_file, bps_dir / os.path.basename(bps_file))
-    baseline_template = ( (_TEMPLATE_DIR /"bps_baseline.yaml")  # noqa: E201
-                          .read_text(encoding="utf-8") )  # noqa: E202
-    output = ( baseline_template.replace("{WEEKLY}", weekly)  # noqa: E201
-               .replace("{SITE}", site_info.name)
-               .replace("{PAYLOAD_NAME}", site_info.payload_name)
-               .replace("{TAGGED_COLLECTION}", site_info.tagged_collection) )  # noqa: E202, E501
-    if site_info.out_collection:
-        output = output.replace("{OUT_COLLECTION}", site_info.out_collection)
-    else:
-        output = output.replace("{OUT_COLLECTION}", "u/{operator}/{payloadName}")
-    with open(bps_dir / "bps_baseline.yaml", "w") as fobj:
-        fobj.write(output)
+def deploy_bps_folder(dest_dir, site_info, weekly):
+    bps_yaml_files = BpsYamlFiles(dest_dir, site_info, weekly)
+    bps_yaml_files.write_files()
 
 
 @click.group()
@@ -57,7 +43,7 @@ def deploy(site, weekly, dest_dir, site_config_file):
         if os.path.isdir(site):
             continue
         os.makedirs(site_dir, exist_ok=True)
-        deploy_bps_folder(site_dir, site_info[site], weekly)
+        deploy_bps_folder(dest_dir, site_info[site], weekly)
 
 
 @cli.command("update",
