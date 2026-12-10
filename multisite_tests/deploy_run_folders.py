@@ -69,7 +69,7 @@ def update(site, weekly, dest_dir, site_config_file):
         # Clear out bps sub-folder, make new symlinks and bps_baseline.yaml.
         for item in glob.glob(str(site_dir / "bps/bps*.yaml")):
             os.remove(item)
-        deploy_bps_folder(site_dir, site_info[site], weekly)
+        deploy_bps_folder(dest_dir, site_info[site], weekly)
 
 
 def main():

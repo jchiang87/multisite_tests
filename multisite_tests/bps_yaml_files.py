@@ -19,17 +19,14 @@ class BpsYamlFiles:
 
     def write_files(self):
         bps_files = sorted(glob.glob(str(pkg_dir / "bps/bps*.yaml")))
-        breakpoint()
         for bps_file in bps_files:
             basename = os.path.basename(bps_file)
             func_name = f"write_{basename[:-len('.yaml')]}"
             if not hasattr(self, func_name):
                 # Write the package copy directly to the site bps folder.
-                print("copying", basename)
                 shutil.copy(bps_file, Path(self.bps_dir) / basename)
             else:
                 # Run the step-specific method to write the file.
-                print("rendering", basename)
                 exec(f"self.{func_name}()")
 
     def write_bps_baseline(self):
