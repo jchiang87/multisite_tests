@@ -50,3 +50,11 @@ class BpsYamlFiles:
         output = bps_template.replace("{TRACT_LIST}", tract_list)
         with open(self.bps_dir / bps_file, "w") as fobj:
             fobj.write(output)
+
+    def write_bps_step2e(self):
+        bps_file = "bps_step2e.yaml"
+        tract_list = ','.join([str(tract) for tract in self.site_info.tracts])
+        bps_template = (pkg_dir / "bps" / bps_file).read_text(encoding="utf-8")
+        output = bps_template.replace("{TRACT_LIST}", tract_list)
+        with open(self.bps_dir / bps_file, "w") as fobj:
+            fobj.write(output)
