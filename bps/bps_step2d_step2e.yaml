@@ -8,4 +8,4 @@ payload:
   # included here.
   dataQuery: "instrument='LSSTCam' and skymap='lsst_cells_v2'"
 
-extraQgraphOptions: "--dataset-query-constraint preliminary_visit_image,isolated_star"
+extraQgraphOptions: "--dataset-query-constraint preliminary_visit_image"
