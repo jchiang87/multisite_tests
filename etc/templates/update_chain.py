@@ -10,7 +10,6 @@ _CLIENT = Client()
 
 
 def data_ready(scope, did, rse, logger):
-    ds = _CLIENT.get_metadata(scope, did)
     for rep in _CLIENT.list_dataset_replicas(scope, did):
         if rep['rse'] == rse:
             logger.info("%s: %s of %s transferred",
@@ -28,29 +27,29 @@ logging.basicConfig(
 logger = getLogger("update_chain")
 
 repo = "{REPO}"
-run_collections = [{RUN_COLLECTIONS}]
 parent_collection = "{PARENT_COLLECTION}"
 
 butler = daf_butler.Butler(repo, writeable=True)
-
-# Wait for all of the expected run collections to appear.
-while True:
-    logger.info("Checking for collections.")
-    try:
-        butler.registry.queryCollections(run_collections)
-    except daf_butler.MissingCollectionError:
-        pass
-    else:
-        break
-    time.sleep(60)
-
-# Append the new run collections to the current parent.
-current_chain = butler.registry.getCollectionChain(parent_collection)
-run_collections = [_ for _ in run_collections if _ not in current_chain]
-if run_collections:
-    butler.registry.setCollectionChain(parent_collection,
-                                       list(current_chain) + run_collections)
+registry = butler.registry
 
 # Wait for all datasets to be delivered.
 while not data_ready("{SCOPE}", "{DID}", "{RSE}", logger):
     time.sleep(60)
+
+# Get current chain, excluding existing run collections from SLAC, so
+# that they can be re-ordered.
+current_chain = [_ for _ in registry.getCollectionChain(parent_collection)
+                 if not _.startswith("{SLAC_PARENT_COLLECTION}")]
+
+# Gather available SLAC run collections and sort in reverse order so
+# that more recent collections are used in case of re-runs.
+run_collections = registry.queryCollections("{SLAC_PARENT_COLLECTION}/*")
+run_collections.sort(reverse=True)
+butler.registry.setCollectionChain(parent_collection,
+                                   current_chain + run_collections)
+
+# Print resulting collection chain (exclude calibs)
+current_chain = butler.registry.getCollectionChain(parent_collection)
+message = ("Resulting chain (excluding calibs):\n" +
+           "\n".join([_ for _ in current_chain if "calib" not in _]))
+logger.info(message)

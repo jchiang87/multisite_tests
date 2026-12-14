@@ -63,18 +63,16 @@ def remote_scripts(weekly, site_config_file):
                                    weekly=weekly)
     slac_info = site_info_dict['SLAC']
     butler = daf_butler.Butler(slac_info.repo)
-    # The last run collection produced at SLAC will contain the
-    # transferred data products.
-    run_collections = butler.registry.queryCollections(
-        f"{slac_info.collection}/*")
-    run_collections = sorted(f'"{_}"' for _ in run_collections)
+    # Since the run collection list will be written to the template as
+    # a rendered string, we need to use enclosing quotes for each
+    # entry.
     for site_info in site_info_dict.values():
         if site_info.name == slac_info.name:
             continue
         # Generate the python script to update the collection chains.
         REPO = site_info.repo  # noqa: N806
-        RUN_COLLECTIONS = ','.join(run_collections[-1:])  # noqa: N806
         PARENT_COLLECTION = site_info.collection  # noqa: N806
+        SLAC_PARENT_COLLECTION = slac_info.collection  # noqa: N806
         SCOPE = slac_info.scope  # noqa: N806
         DID = f"Dataset/{slac_info.collection}/{slac_info.name}"  # noqa: N806
         # Use the remote RSE for checking data transfer:
