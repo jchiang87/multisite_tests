@@ -4,6 +4,6 @@ includeConfigs:
 pipelineYaml: "${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step4c-measure-variability-tracts"
 
 payload:
-  dataQuery: "instrument='LSSTCam' and skymap='lsst_cells_v2' and tract in (7040, 7041, 7276, 7277)"
+  dataQuery: "instrument='LSSTCam' and skymap='lsst_cells_v2' and tract in ({TRACT_LIST})"
 
 extraQgraphOptions: "--dataset-query-constraint visit_summary,object_patch,source_all"

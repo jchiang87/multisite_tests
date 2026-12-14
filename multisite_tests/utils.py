@@ -20,6 +20,7 @@ class SiteInfo:
     rse_root: str
     dtn_url: str
     tagged_collection: str
+    tracts: list
     payload_name: str
     weekly: str = ""
     ticket: str = ""
