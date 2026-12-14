@@ -1,0 +1,8 @@
+includeConfigs:
+- ${PWD}/bps/bps_baselne.yaml
+
+pipelineYaml: "${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step3b-coadd-global"
+
+payload:
+  dataQuery: "instrument='LSSTCam' and skymap='lsst_cells_v2'"
+
