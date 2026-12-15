@@ -87,14 +87,16 @@ sites:
     rse_root: /sdf/group/rubin/repo/dp2_prep/
     dtn_url: davs://usdf-xrootd.slac.stanford.edu:1094/lsst/butlerdisk/rucio/repo/dp2_prep/
     tagged_collection: LSSTCam/raw/20250604-20250921/SV_320_15/DM-57008/7277
+    tracts: [6343, 6574, 6575, 6576, 6807, 6808, 6809, 6810, 7041, 7042, 7043, 7044]
     payload_name: multisite_test_{computeSite}/{lsstVersion}
     out_collection: ""
 ```
 
 Here, `tagged_collection` points to the tagged collection to be used
-for the raw data at SLAC.  For the output collection, the
-`out_collection` value will be used, unless it's an empty string, in
-which case, the output collection will be set to
+for the raw data at SLAC, and `tracts` lists the tracts to be processed at
+SLAC, given how the sky is divided among the four Data Facility sites.
+For the output collection, the `out_collection` value will be used, unless
+it's an empty string, in which case, the output collection will be set to
 `u/{operator}/{payload_name}`.
 
 In addition, the `site_info.yaml` file will contain the lists of
@@ -108,7 +110,7 @@ The `site-setup` executable can be used to create submission directories
 for each site.  The `--help` output for the `deploy` task is
 
 ```
-Usage: site-setup deploy [OPTIONS] {ALL|IN2P3|LANCS|RAL|SLAC}
+Usage: site-setup deploy [OPTIONS] [[ALL|IN2P3|LANCS|RAL|SLAC]]
 
   Deploy sub-folders for running at designated sites.
 
@@ -122,12 +124,15 @@ Options:
 To create folders for all four sites in the current directory, one would do
 
 ```
-site-setup deploy --weekly <weekly> --dest-dir . ALL
+site-setup deploy --weekly <weekly> --dest-dir .
 ```
 
-This will create four folders in `.`, and will populate them with a 
-`bps` subfolder with the site-specific info (butler repo, tagged collections,
-etc.) written to the `bps` submission yamls.
+Since `ALL` is the default value, folders for all four sites will be populated
+with a `bps` subfolder that has the site-specific info (butler repo, tagged collections,
+data queries, etc.) written to the `bps` submission yamls.
+
+In addition, a `transfers` folder is created that has all of the transfer scripts for
+moving the data between SLAC and the UK and French DFs for the global steps.
 
 The default value for `--dest-dir` is `.`, and the default value for `--site-config-file`
 is [`config/site_info.yaml`](../config/site_info.yaml), the local copy in this package. 
@@ -140,7 +145,7 @@ To submit a workflow step to a specific site, `cd` to that folder
 and run, e.g.,
 
 ```
-bps submit bps/bps_step1a_step1b_step1c.yaml
+bps submit bps/bps_step1a_step1b.yaml
 ```
 
 Remember that submissions to IN2P3, LANCS, or RAL must use the remote
@@ -151,7 +156,9 @@ and the user will need to run `allocateNodes.py` to provide the glideins.
 
 ## Generating rucio transfer scripts
 
-The `rucio-scripts` executable can be used for this:
+Although these are generated automatically by the `site-setup` executable,
+the `rucio-scripts` executable can be used to do this for individual global
+steps:
 
 ```
 $ rucio-scripts --help
@@ -180,16 +187,17 @@ Options:
 
 ### Transferring data from remote sites to SLAC
 
-To generate the scripts to transfer the data from LANCS for running
+To generate the scripts to transfer the data from the remote sites for running
 `step1d_step2a_step2c` at SLAC, do
 
 ```
 rucio-scripts fan-in --global-step step1d_step2a_step2c
 ```
 
-This will generate six files:
+This will generate six files in a `step1d_step2a_step2c` subfolder:
 
 ```
+$ ls step1d_step2a_step2c/
 IN2P3_to_SLAC_transfer.sh    LANCS_to_SLAC_transfer.sh    RAL_to_SLAC_transfer.sh
 IN2P3_to_SLAC_transfer.yaml  LANCS_to_SLAC_transfer.yaml  RAL_to_SLAC_transfer.yaml
 ```
@@ -218,18 +226,22 @@ Similarly, for transferring from SLAC to the remote sites, one would run
 rucio-scripts fan-out --global-step step1d_step2a_step2c
 ```
 
-which generates 3 files:
+which generates 1 file in the corresponding folder:
 
 ```
-SLAC_to_IN2P3_transfer.sh  SLAC_to_LANCS_transfer.sh  SLAC_to_RAL_transfer.sh
+$ ls step1d_step2a_step2c | grep SLAC_to_remote
+SLAC_to_remote_transfer.sh
 ```
 
-These transfer scripts would be run at SLAC and so can be run directly from
+This script would be run at SLAC directly from
 the submission environment:
 
 ```
-bash ./SLAC_to_IN2P3_transfer.sh
+bash ./SLAC_to_remote_transfer.sh
 ```
+
+This will run `rucio-register` on the appropriate dataset types
+and set the rucio rules for the transfer to all three remote sites.
 
 ## Adding transferred datasets to the local collection chain
 
@@ -280,3 +292,9 @@ These can then be submitted using `bps`, e.g.,
 ```
 bps submitcmd IN2P3_update_chain.yaml
 ```
+
+Unlike the rucio scripts, the `manage-chains update-slac` command and the 
+`manage-chains remote-scripts` are not step-specific.  They can be run at any
+time to update the collection chains at the various sites.  Any run collections
+from other sites will be appended to the local chain collection, sorted
+in reverse order so that more recent collections are searched first for datasets
