@@ -1,6 +1,3 @@
-# Until the branch is merged, using this requires the tickets/DM-56113
-# branch of drp_pipe to be set up.
-
 # Modify these entries depending on site and desired stack version.
 lsstVersion: {WEEKLY}
 
