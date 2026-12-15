@@ -3,7 +3,7 @@ from pathlib import Path
 import click
 from .utils import read_site_config, get_site_info
 
-__all__ = ["generate_rucio_scripts"]
+__all__ = ["fan_in", "fan_out", "generate_rucio_scripts"]
 
 
 _TEMPLATE_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'etc/templates'
@@ -63,10 +63,14 @@ def rucio_scripts():
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
               help="site config file", envvar="SITE_CONFIG_FILE")
-def fan_in(global_step, weekly, site_config_file):
+@click.option("--dest-dir", default=".",
+              help="Top-level directory for writing rucio transfer scripts.")
+def fan_in(global_step, weekly, site_config_file, dest_dir):
+    outdir = Path(dest_dir) / global_step
     for src_site in ("IN2P3", "LANCS", "RAL"):
         generate_rucio_scripts(src_site, "SLAC", global_step + "_inputs",
-                               weekly, site_config_file, global_step)
+                               weekly, site_config_file=site_config_file,
+                               dest_dir=outdir)
 
 
 @rucio_scripts.command("fan-out",
@@ -78,9 +82,11 @@ def fan_in(global_step, weekly, site_config_file):
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
               help="site config file", envvar="SITE_CONFIG_FILE")
-def fan_out(global_step, weekly, site_config_file):
-    dest_dir = global_step
-    os.makedirs(dest_dir, exist_ok=True)
+@click.option("--dest-dir", default=".",
+              help="Top-level directory for writing rucio transfer scripts.")
+def fan_out(global_step, weekly, site_config_file, dest_dir):
+    outdir = Path(dest_dir) / global_step
+    os.makedirs(outdir, exist_ok=True)
     # Generate shell script.
     dstype_config = global_step + "_outputs"
     try:
@@ -98,5 +104,5 @@ def fan_out(global_step, weekly, site_config_file):
     dest_rse_list = ' '.join([site_info[_].rucio_rse for _ in
                              ('IN2P3', 'LANCS', 'RAL')])
     shell_script = f"{src_site}_to_remote_transfer.sh"
-    with open(Path(dest_dir) / shell_script, "w") as fobj:
+    with open(Path(outdir) / shell_script, "w") as fobj:
         fobj.write(template.format(**locals()))
