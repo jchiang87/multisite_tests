@@ -51,6 +51,7 @@ def update_slac(weekly, site_config_file):
     butler.registry.setCollectionChain(parent_collection,
                                        list(current_chain) + run_collections)
 
+
 @manage_chains.command("remote-scripts",
                        help=("Generate scripts to update chained collections "
                              "at the remote sites"))
