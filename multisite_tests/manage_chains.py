@@ -46,8 +46,8 @@ def update_slac(weekly, site_config_file):
 
     parent_collection = site_info[local_site].collection
     current_chain = butler.registry.getCollectionChain(parent_collection)
-    run_collections = [coll for coll in run_collections
-                       if coll not in current_chain]
+    current_chain = [coll for coll in current_chain
+                     if coll not in run_collections]
     butler.registry.setCollectionChain(parent_collection,
                                        list(current_chain) + run_collections)
 
