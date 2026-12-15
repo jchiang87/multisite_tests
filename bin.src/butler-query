@@ -1,0 +1,63 @@
+#!/usr/bin/env python
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import time
+import subprocess
+import click
+
+args = sys.argv
+
+subfile_template = """executable = {BUTLER_QUERY_FILE}
+transfer_executable = true
+when_to_transfer_output = ON_EXIT_OR_EVICT
+arguments = ""
+Requirements = ( TARGET.Nodeset == "{NODESET}" )
++JobNodeset="{NODESET}"
+output = condor_tail.$(Cluster).out
+error = condor_tail.$(Cluster).out
+log = condor_tail.$(Cluster).log
+queue
+"""
+
+bash_script_template = """#!/usr/bin/env bash
+source /cvmfs/sw.lsst.eu/almalinux-x86_64/lsst_distrib/w_2026_50/loadLSST.bash
+setup lsst_distrib
+
+butler {ARGS}
+"""
+
+nodeset = sys.argv[1]
+
+with TemporaryDirectory(dir=".", delete=False) as tmp_dir:
+    bash_script = Path(tmp_dir) / "butler-query"
+    args = ' '.join(sys.argv[2:])
+    with open(bash_script, "w") as fobj:
+        fobj.write(bash_script_template.replace("{ARGS}", args))
+
+    subfile = Path(tmp_dir) / "butler-query.sub"
+    with open(subfile, "w") as fobj:
+        fobj.write( (subfile_template.replace("{NODESET}", nodeset)
+                     .replace("{BUTLER_QUERY_FILE}", str(bash_script))) )
+
+    command = f"condor_submit {subfile}"
+    for line in subprocess.check_output(
+            command, shell=True, encoding="utf-8").split("\n"):
+        if "submitted to cluster" in line:
+            cluster_id = line.strip().split()[-1]
+            break
+    while True:
+        outfile = f"condor_tail.{cluster_id}out"
+        if os.path.isfile(outfile):
+            print()
+            command = f"cat {outfile}"
+            subprocess.check_call(command, shell=True)
+            break
+        else:
+            print(".", end="", flush=True)
+            time.sleep(10)
+    if click.confirm("Clean up?", default=True):
+        command = f"rm -rf condor_tail.{cluster_id}*"
+        print(command)
+        subprocess.check_call(command, shell=True)
