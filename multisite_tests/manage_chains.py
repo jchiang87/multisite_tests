@@ -59,7 +59,9 @@ def update_slac(weekly, site_config_file):
               help="lsst_distrib weekly version")
 @click.option("--site-config-file", default=None, type=click.Path(exists=True),
               help="site config file", envvar="SITE_CONFIG_FILE")
-def remote_scripts(weekly, site_config_file):
+@click.option("--dest-dir", default=".",
+              help="Destination directory for chain management scripts")
+def remote_scripts(weekly, site_config_file, dest_dir):
     site_info_dict = get_site_info(site_config_file=site_config_file,
                                    weekly=weekly)
     slac_info = site_info_dict['SLAC']
@@ -81,21 +83,23 @@ def remote_scripts(weekly, site_config_file):
         template = ( (_TEMPLATE_DIR / "update_chain.py")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         python_script = f"{site_info.name}_update_chain.py"
-        with open(python_script, "w") as fobj:
+        with open(Path(dest_dir) / python_script, "w") as fobj:
             fobj.write(template.format(**locals()))
-        make_executable(python_script)
+        make_executable(Path(dest_dir) / python_script)
 
         # Generate bps submitcmd yaml file.
         template = ( (_TEMPLATE_DIR / "remote_job_template.yaml")  # noqa: E201
                      .read_text(encoding="utf-8") )  # noqa: E202
         WEEKLY = weekly  # noqa: N806
         SITE = site_info.name  # noqa: N806
-        BASH_SCRIPT = os.path.abspath(f"./{python_script}")  # noqa: N806
+        BASH_SCRIPT = os.path.abspath(  # noqa: N806
+            str(Path(dest_dir) / python_script)
+        )
         bps_configs = read_site_config('bps_configs',
                                        site_config_file=site_config_file)
         REQUEST_CPUS = bps_configs['requestCpus']  # noqa: N806
         REQUEST_MEMORY = bps_configs['requestMemory']  # noqa: N806
         PAYLOAD_NAME = python_script[:-len(".py")]  # noqa: N806
         yaml_file = f"{SITE}_update_chain.yaml"
-        with open(yaml_file, "w") as fobj:
+        with open(Path(dest_dir) / yaml_file, "w") as fobj:
             fobj.write(template.format(**locals()))
