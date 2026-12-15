@@ -5,6 +5,7 @@ import click
 from .utils import get_site_info, read_site_config
 from .bps_yaml_files import BpsYamlFiles
 from .rucio_registration import fan_in, fan_out
+from .manage_chains import remote_scripts
 
 
 _PKG_DIR = Path(os.environ['MULTISITE_TESTS_DIR'])
@@ -61,7 +62,9 @@ def deploy(site, weekly, dest_dir, site_config_file):
         os.makedirs(site_dir, exist_ok=True)
         deploy_bps_folder(dest_dir, site_info[site], weekly)
     write_transfer_scripts(weekly, site_config_file, dest_dir)
-
+    # Write manage-chains remote scripts.
+    remote_scripts.callback(weekly, site_config_file,
+                            Path(dest_dir) / "transfers")
 
 @cli.command("update",
              help="Update bps subfolders with current bps yamls.")
@@ -88,6 +91,9 @@ def update(site, weekly, dest_dir, site_config_file):
             os.remove(item)
         deploy_bps_folder(dest_dir, site_info[site], weekly)
     write_transfer_scripts(weekly, site_config_file, dest_dir)
+    # Write manage-chains remote scripts.
+    remote_scripts.callback(weekly, site_config_file,
+                            Path(dest_dir) / "transfers")
 
 
 def main():
