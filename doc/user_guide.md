@@ -132,7 +132,8 @@ with a `bps` subfolder that has the site-specific info (butler repo, tagged coll
 data queries, etc.) written to the `bps` submission yamls.
 
 In addition, a `transfers` folder is created that has all of the transfer scripts for
-moving the data between SLAC and the UK and French DFs for the global steps.
+moving the data between SLAC and the UK and French DFs for the global steps, as well as
+scripts for managing the collection chains at the remote sites.
 
 The default value for `--dest-dir` is `.`, and the default value for `--site-config-file`
 is [`config/site_info.yaml`](../config/site_info.yaml), the local copy in this package. 
