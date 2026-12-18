@@ -6,4 +6,4 @@ pipelineYaml: "${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step3c-coadd-gray-imag
 payload:
   dataQuery: "instrument='LSSTCam' and skymap='lsst_cells_v2' and tract in ({TRACT_LIST})"
 
-extraQgraphOptions: "-c parameters:base_uri=/sdf/data/rubin/shared/hips_views/{OUT_COLLECTION}
+extraQgraphOptions: "-c parameters:base_uri=/sdf/data/rubin/shared/hips_views/{OUT_COLLECTION}"
