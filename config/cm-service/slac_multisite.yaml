@@ -477,7 +477,7 @@ metadata:
 spec:
   collections:
     campaign_input:
-    - TAGGED_COLLECTION: null
+    - TAGGED_COLLECTION: {TAGGED_COLLECTION}
     - LSSTCam/calib
     - refcats
     - skymaps
@@ -486,7 +486,7 @@ spec:
     - mpcorb
     - sorcha_cache
     campaign_public_output:
-      OUT_COLLECTION: null
+      OUT_COLLECTION: {OUT_COLLECTION}
   repo: dp2_prep
 ---
 apiVersion: io.lsst.cmservice/v1
@@ -502,7 +502,7 @@ spec:
   - ${DRP_PIPE_DIR}/bps/resources/LSSTCam/DRP.yaml
   - ${DRP_PIPE_DIR}/bps/compression/LSSTCam/DRP-compression.yaml
   - ${DRP_PIPE_DIR}/bps/htcondor/SLAC_defaults.yaml
-  - ${MULTISITE_TESTS_DIR}/bps/bps_clustering_tweaks.yaml
+  - {MULTISITE_TESTS_DIR}/bps/bps_clustering_tweaks.yaml
   literals:
     memoryMultiplier: 2
     numberOfRetries: 4
@@ -517,17 +517,13 @@ metadata:
   namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
 spec:
   campaign: multisite_test
-  custom_lsst_setup:
-  - - setup
-    - --just
-    - --root={_MULTISITE_TESTS_DIR_}
   description: Multisite processing
   lsst_distrib_dir: /cvmfs/sw.lsst.eu/almalinux-x86_64/lsst_distrib/{WEEKLY}
   lsst_version:
-    WEEKLY: null
+    WEEKLY: {WEEKLY}
   project: CM_multisite_tests
   ticket:
-    TICKET: null
+    TICKET: {TICKET}
 ---
 apiVersion: io.lsst.cmservice/v1
 kind: wms

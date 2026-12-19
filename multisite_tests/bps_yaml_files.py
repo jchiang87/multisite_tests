@@ -37,6 +37,7 @@ class BpsYamlFiles:
             output = output.replace("{OUT_COLLECTION}", self.out_collection)
             with open(self.bps_dir / basename, "w") as fobj:
                 fobj.write(output)
+        self.write_cm_service_yaml()
 
     def process_bps_baseline(self):
         template = ( (pkg_dir / "bps/bps_baseline.yaml")
@@ -48,6 +49,23 @@ class BpsYamlFiles:
                            self.site_info.tagged_collection))
         return output
 
+    def write_cm_service_yaml(self):
+        if self.site_info.name != "SLAC":
+            return
+        cm_service_yaml = "slac_multisite.yaml"
+        template = ( (pkg_dir / "config/cm-service" / cm_service_yaml)
+                     .read_text(encoding="utf-8") )
+        output = (template.replace("{TRACT_LIST}", self.tract_list)
+                  .replace("{OUT_COLLECTION}", self.out_collection)
+                  .replace("{WEEKLY}", self.weekly)
+                  .replace("{MULTISITE_TESTS_DIR}",
+                           os.environ['MULTISITE_TESTS_DIR'])
+                  .replace("{TAGGED_COLLECTION}",
+                           self.site_info.tagged_collection)
+                  .replace("{TICKET}", self.ticket))
+        with open(self.site_dir / cm_service_yaml, "w") as fobj:
+            fobj.write(output)
+
     @property
     def out_collection(self):
         if self.site_info.out_collection:
@@ -57,6 +75,13 @@ class BpsYamlFiles:
     @property
     def tract_list(self):
         return ','.join([str(tract) for tract in self.site_info.tracts])
+
+    @property
+    def ticket(self):
+        try:
+            return os.environ['TICKET']
+        except KeyError:
+            return "null"
 
     @staticmethod
     def deploy_folder(dest_dir, site_info, weekly, site_config_file):
