@@ -1,0 +1,560 @@
+apiVersion: io.lsst.cmservice/v1
+kind: campaign
+metadata:
+  name: slac_multisite
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step1a
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint raw
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step1a-single-visit-detectors
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step1b
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step1b-single-visit-visits
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step1c
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step1c-single-visit-tracts
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+  - tract in ({TRACT_LIST})
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step1d_step2a_step2c_inputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: steps_1d_2a_2c
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step1d-single-visit-global,step2a-recalibrate-global,step2c-recalibrate-healpix
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step1d_step2a_step2c_outputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step2d
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint preliminary_visit_image
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step2d-recalibrate-visits
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step2e
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint isolated_star
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step2e-recalibrate-tracts
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step2f_inputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step2f
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step2f-recalibrate-global
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step2f_outputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step3a
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint visit_summary
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step3a-coadd-tracts
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+  - tract in ({TRACT_LIST})
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step3b_inputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step3b
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step3b-coadd-global
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+#---
+#apiVersion: io.lsst.cmservice/v1
+#kind: node
+#metadata:
+#  kind: step
+#  name: steps_3c_3d
+#  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+#spec:
+#  bps:
+#    extra_qgraph_options:
+#    - -c parameters:base_uri=/sdf/data/rubin/shared/hips_views/{OUT_COLLECTION}
+#    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step3c-coadd-gray-images,step3d-coadd-hips
+#  groups: null
+#  predicates:
+#  - instrument='LSSTCam'
+#  - skymap='lsst_cells_v2'
+#  - tract in ({TRACT_LIST})
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step4a
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint visit_summary,preliminary_visit_image,recalibrated_star
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step4a-measure-variability-visits
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+  - tract in ({TRACT_LIST})
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step4b
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint visit_summary
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step4b-generate-ephemerides-global
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: step4b_outputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: step4c
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - --dataset-query-constraint visit_summary,object_patch,source_all
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step4c-measure-variability-tracts
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+  - tract in ({TRACT_LIST})
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: breakpoint
+  name: steps_4d_4e_4f_inputs
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec: {}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: node
+metadata:
+  kind: step
+  name: steps_4d_4e_4f
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  bps:
+    extra_qgraph_options:
+    - -c parameters:base_uri=/sdf/data/rubin/shared/hips_views/{OUT_COLLECTION}
+    pipeline_yaml: ${DRP_PIPE_DIR}/pipelines/LSSTCam/DRP.yaml#step4d-measure-variability-global,step4e-measure-variability-rgb,step4f-make-hips-from-rgb
+  groups: null
+  predicates:
+  - instrument='LSSTCam'
+  - skymap='lsst_cells_v2'
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step1a.1bottom-step1b.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step1a
+  target: step1b
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step1b.1bottom-step1c.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step1b
+  target: step1c
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step1c.1bottom-step1d_step2a_step2c_inputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step1c
+  target: step1d_step2a_step2c_inputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step1d_step2a_step2c_inputs.1bottom-steps_1d_2a_2c.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step1d_step2a_step2c_inputs
+  target: steps_1d_2a_2c
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__START.1bottom-step1a.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: START
+  target: step1a
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__steps_1d_2a_2c.1bottom-step1d_step2a_step2c_outputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: steps_1d_2a_2c
+  target: step1d_step2a_step2c_outputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step1d_step2a_step2c_outputs.1bottom-step2d.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step1d_step2a_step2c_outputs
+  target: step2d
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step2d.1bottom-step2e.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step2d
+  target: step2e
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step2e.1bottom-step2f_inputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step2e
+  target: step2f_inputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step2f_inputs.1bottom-step2f.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step2f_inputs
+  target: step2f
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step2f.1bottom-step2f_outputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step2f
+  target: step2f_outputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step2f_outputs.1bottom-step3a.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step2f_outputs
+  target: step3a
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step3a.1bottom-step3b_inputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step3a
+  target: step3b_inputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step3b_inputs.1bottom-step3b.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step3b_inputs
+  target: step3b
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step3b.1bottom-step4a.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step3b
+  target: step4a
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step4a.1bottom-step4b.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step4a
+  target: step4b
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step4b.1bottom-step4b_outputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step4b
+  target: step4b_outputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step4b_outputs.1bottom-step4c.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step4b_outputs
+  target: step4c
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__step4c.1bottom-steps_4d_4e_4f_inputs.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: step4c
+  target: steps_4d_4e_4f_inputs
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__steps_4d_4e_4f_inputs.1bottom-steps_4d_4e_4f.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: steps_4d_4e_4f_inputs
+  target: steps_4d_4e_4f
+---
+apiVersion: io.lsst.cmservice/v1
+kind: edge
+metadata:
+  name: xy-edge__steps_4d_4e_4f.1bottom-END.1top
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  source: steps_4d_4e_4f
+  target: END
+---
+apiVersion: io.lsst.cmservice/v1
+kind: butler
+metadata:
+  default: true
+  name: dp2_prep
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  collections:
+    campaign_input:
+    - TAGGED_COLLECTION: {TAGGED_COLLECTION}
+    - LSSTCam/calib
+    - refcats
+    - skymaps
+    - pretrained_models
+    - LSSTCam/calib/fgcmcal
+    - mpcorb
+    - sorcha_cache
+    campaign_public_output:
+      OUT_COLLECTION: {OUT_COLLECTION}
+  repo: dp2_prep
+---
+apiVersion: io.lsst.cmservice/v1
+kind: bps
+metadata:
+  default: true
+  name: multisite_test
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  extra_run_quantum_options:
+  - --no-raise-on-partial-outputs
+  include_files:
+  - ${DRP_PIPE_DIR}/bps/resources/LSSTCam/DRP.yaml
+  - ${DRP_PIPE_DIR}/bps/compression/LSSTCam/DRP-compression.yaml
+  - ${DRP_PIPE_DIR}/bps/htcondor/SLAC_defaults.yaml
+  - {MULTISITE_TESTS_DIR}/bps/bps_clustering_tweaks.yaml
+  literals:
+    memoryMultiplier: 2
+    numberOfRetries: 4
+    retryUnlessExit:
+    - 2
+---
+apiVersion: io.lsst.cmservice/v1
+kind: lsst
+metadata:
+  default: true
+  name: cvmfs_{WEEKLY}
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  campaign: multisite_test
+  description: Multisite processing
+  lsst_distrib_dir: /cvmfs/sw.lsst.eu/almalinux-x86_64/lsst_distrib/{WEEKLY}
+  lsst_version:
+    WEEKLY: {WEEKLY}
+  project: CM_multisite_tests
+  ticket:
+    TICKET: {TICKET}
+---
+apiVersion: io.lsst.cmservice/v1
+kind: wms
+metadata:
+  default: true
+  name: htcondor_auto
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  auto_provision: true
+  batch_system: htcondor
+  provisioned_cpu_count: 120
+  provisioned_idle_time: 300
+  provisioned_max_wall_time: 2-0:0:0
+  provisioned_node_count: 10
+  service_class: lsst.ctrl.bps.htcondor.HTCondorService
+---
+apiVersion: io.lsst.cmservice/v1
+kind: site
+metadata:
+  default: true
+  labels:
+    compute-site: slac
+    deployment: production
+  name: slac_s3df
+  namespace: 11dfc67b-656b-5582-94e5-082a1ad3f721
+spec:
+  botocore_config_file: ${HOME}/.lsst/aws-config.cmservice.ini
+  botocore_credentials_file: ${HOME}/.lsst/aws-credentials.cmservice.ini
+  facility: SLAC
+  lsst_data_repos_file: ${HOME}/.lsst/data-repos.cmservice.yaml
+  lsst_db_auth_file: ${HOME}/.lsst/db-auth.cmservice.yaml
+  provisioned_account_group: rubin:production
+  provisioned_platform: s3df
+  provisioned_queue: torino

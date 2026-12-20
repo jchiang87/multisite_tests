@@ -12,11 +12,6 @@ _PKG_DIR = Path(os.environ['MULTISITE_TESTS_DIR'])
 _TEMPLATE_DIR = _PKG_DIR / "etc/templates"
 
 
-def deploy_bps_folder(dest_dir, site_info, weekly):
-    bps_yaml_files = BpsYamlFiles(dest_dir, site_info, weekly)
-    bps_yaml_files.write_files()
-
-
 def write_transfer_scripts(weekly, site_config_file, dest_dir):
     # Write all of the transfer scripts.
     dstype_configs = read_site_config("dstypes", site_config_file)
@@ -60,7 +55,8 @@ def deploy(site, weekly, dest_dir, site_config_file):
         if os.path.isdir(site):
             continue
         os.makedirs(site_dir, exist_ok=True)
-        deploy_bps_folder(dest_dir, site_info[site], weekly)
+        BpsYamlFiles.deploy_folder(dest_dir, site_info[site], weekly,
+                                   site_config_file)
     write_transfer_scripts(weekly, site_config_file, dest_dir)
     # Write manage-chains remote scripts.
     remote_scripts.callback(weekly, site_config_file,
@@ -89,7 +85,8 @@ def update(site, weekly, dest_dir, site_config_file):
         # Clear out bps sub-folder, make new symlinks and bps_baseline.yaml.
         for item in glob.glob(str(site_dir / "bps/bps*.yaml")):
             os.remove(item)
-        deploy_bps_folder(dest_dir, site_info[site], weekly)
+        BpsYamlFiles.deploy_folder(dest_dir, site_info[site], weekly,
+                                   site_config_file)
     write_transfer_scripts(weekly, site_config_file, dest_dir)
     # Write manage-chains remote scripts.
     remote_scripts.callback(weekly, site_config_file,

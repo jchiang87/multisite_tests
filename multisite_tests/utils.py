@@ -5,7 +5,8 @@ from dataclasses import dataclass
 import yaml
 
 
-__all__ = ["read_site_config", "get_site_info", "make_executable"]
+__all__ = ["read_site_config", "get_site_info", "make_executable",
+           "get_global_steps"]
 
 
 _CONFIG_DIR = Path(os.environ['MULTISITE_TESTS_DIR']) / 'config'
@@ -34,6 +35,12 @@ class SiteInfo:
         payload_name = (self.payload_name.replace("{lsstVersion}", self.weekly)
                         .replace("{computeSite}", self.name))
         return "/".join(["u", user, payload_name])
+
+
+def get_global_steps(site_config_file=None):
+    configs = read_site_config("dstypes", site_config_file=site_config_file)
+    global_steps = set("_".join(item.split("_")[:-1]) for item in configs)
+    return global_steps
 
 
 def read_site_config(section, site_config_file=None):
